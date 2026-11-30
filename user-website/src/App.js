@@ -35,7 +35,7 @@ function updateCanonicalUrl(pathname) {
     element.setAttribute('rel', 'canonical');
     document.head.appendChild(element);
   }
-  element.setAttribute('href', `https://npfoodvn.netlify.app${pathname === '/' ? '/' : pathname}`);
+  element.setAttribute('href', `https://thucphamnp.com${pathname === '/' ? '/' : pathname}`);
 }
 
 function SeoMetadata() {

@@ -2,4 +2,4 @@
 User-agent: *
 Disallow:
 
-Sitemap: https://npfoodvn.netlify.app/sitemap.xml
+Sitemap: https://thucphamnp.com/sitemap.xml

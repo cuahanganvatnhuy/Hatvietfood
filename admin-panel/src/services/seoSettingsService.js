@@ -7,7 +7,7 @@ export const defaultSeoSettings = {
   siteName: 'NP Food',
   homeTitle: 'NP Food | Cửa hàng trực tuyến',
   homeDescription: 'Khám phá sản phẩm và đặt hàng trực tuyến tại NP Food.',
-  shareImageUrl: 'https://npfoodvn.netlify.app/logo.png'
+  shareImageUrl: 'https://thucphamnp.com/logo.png'
 };
 
 const normalizeSettings = (settings = {}) => ({
