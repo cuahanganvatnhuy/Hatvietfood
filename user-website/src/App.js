@@ -28,11 +28,22 @@ function updateMetaTag(attributeName, attributeValue, content) {
   element.setAttribute('content', content);
 }
 
+function updateCanonicalUrl(pathname) {
+  let element = document.querySelector('link[rel="canonical"]');
+  if (!element) {
+    element = document.createElement('link');
+    element.setAttribute('rel', 'canonical');
+    document.head.appendChild(element);
+  }
+  element.setAttribute('href', `https://npfoodvn.netlify.app${pathname === '/' ? '/' : pathname}`);
+}
+
 function SeoMetadata() {
   const { pathname } = useLocation();
 
   useEffect(() => {
     let active = true;
+    updateCanonicalUrl(pathname);
     const applySettings = (settings) => {
       document.title = settings.homeTitle;
       updateMetaTag('name', 'description', settings.homeDescription);
