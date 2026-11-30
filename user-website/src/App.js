@@ -15,7 +15,57 @@ import Contact from './pages/Contact';
 import Vouchers from './pages/Vouchers';
 import FlashSale from './pages/FlashSale';
 import { subscribeToCustomerAuth } from './services/customerAuthService';
+import { defaultSeoSettings, loadSeoSettings } from './services/seoSettingsService';
 import './App.css';
+
+function updateMetaTag(attributeName, attributeValue, content) {
+  let element = document.querySelector(`meta[${attributeName}="${attributeValue}"]`);
+  if (!element) {
+    element = document.createElement('meta');
+    element.setAttribute(attributeName, attributeValue);
+    document.head.appendChild(element);
+  }
+  element.setAttribute('content', content);
+}
+
+function SeoMetadata() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    let active = true;
+    const applySettings = (settings) => {
+      document.title = settings.homeTitle;
+      updateMetaTag('name', 'description', settings.homeDescription);
+      updateMetaTag('property', 'og:site_name', settings.siteName);
+      updateMetaTag('property', 'og:title', settings.homeTitle);
+      updateMetaTag('property', 'og:description', settings.homeDescription);
+      updateMetaTag('property', 'og:type', 'website');
+      updateMetaTag('property', 'og:image', settings.shareImageUrl);
+      updateMetaTag('name', 'twitter:card', 'summary_large_image');
+      updateMetaTag('name', 'twitter:title', settings.homeTitle);
+      updateMetaTag('name', 'twitter:description', settings.homeDescription);
+      updateMetaTag('name', 'twitter:image', settings.shareImageUrl);
+    };
+
+    if (pathname !== '/') {
+      applySettings(defaultSeoSettings);
+      return () => { active = false; };
+    }
+
+    applySettings(defaultSeoSettings);
+    loadSeoSettings()
+      .then((settings) => {
+        if (active) applySettings(settings);
+      })
+      .catch((error) => {
+        console.error('Không thể tải metadata SEO:', error);
+      });
+
+    return () => { active = false; };
+  }, [pathname]);
+
+  return null;
+}
 
 const CART_STORAGE_KEY = 'npfood-cart';
 
@@ -142,6 +192,7 @@ function App() {
   return (
     <Router>
       <ScrollToTop />
+      <SeoMetadata />
       <div className="App">
         <Navigation
           cartCount={cartCount}

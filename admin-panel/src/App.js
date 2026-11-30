@@ -16,6 +16,7 @@ import Banner from './pages/Banner.js';
 import MarketplaceChannels from './pages/MarketplaceChannels.js';
 import Settings from './pages/Settings.js';
 import PaymentSettings from './pages/PaymentSettings.js';
+import SeoSettings from './pages/SeoSettings.js';
 import Login from './pages/Login.js';
 import { AuthProvider, useAuth } from './context/AuthContext.js';
 
@@ -59,6 +60,7 @@ function App() {
               <Route path="banner" element={<Banner />} />
               <Route path="marketplace-channels" element={<MarketplaceChannels />} />
               <Route path="payment-settings" element={<PaymentSettings />} />
+              <Route path="seo" element={<SeoSettings />} />
               <Route path="settings" element={<Settings />} />
             </Route>
           </Route>

@@ -114,6 +114,10 @@
       ".read": true,
       ".write": "auth != null && auth.token.email === 'admin@gmail.com'"
     },
+    "seoSettings": {
+      ".read": true,
+      ".write": "auth != null && auth.token.email === 'admin@gmail.com'"
+    },
     "adminSettings": {
       "emailNotifications": {
         ".read": "auth != null && auth.token.email === 'admin@gmail.com'",

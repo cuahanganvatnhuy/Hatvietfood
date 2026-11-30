@@ -86,6 +86,7 @@ const SidebarLayout = () => {
     { title: 'Dashboard', path: '/dashboard', icon: '📊' },
     { title: 'Quản lý Sản phẩm', path: '/products', icon: '📦' },
     { title: 'Danh mục sản phẩm', path: '/categories', icon: '📁' },
+    { title: 'SEO & Google', path: '/seo', icon: '🔎' },
     { title: 'Quản lý Đơn hàng', path: '/orders', icon: '🧾' },
     { title: 'Cài đặt thanh toán', path: '/payment-settings', icon: '💳' },
     { title: 'Tài khoản khách', path: '/customers', icon: '👥' },
