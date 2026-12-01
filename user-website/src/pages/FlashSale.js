@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import ProductCard from '../components/ProductCard';
 import { getActiveProducts, getAllCategories } from '../services/dataService';
+import { getProductPathSegment } from '../utils/productSeo';
 import '../css/FlashSale.css';
 
 const FlashSale = ({ addToCart }) => {
@@ -71,7 +72,7 @@ const FlashSale = ({ addToCart }) => {
                   key={product.id}
                   product={product}
                   category={categories.find((category) => category.id === product.categoryId && category.isActive !== false)}
-                  onOpen={() => navigate(`/products?product=${encodeURIComponent(product.id)}`)}
+                  onOpen={() => navigate(`/products/${getProductPathSegment(product)}`)}
                   onAdd={addToCart}
                 />
               ))}

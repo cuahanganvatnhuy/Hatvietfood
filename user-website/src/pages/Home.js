@@ -11,6 +11,8 @@ import {
 } from '../services/dataService';
 import { getCustomerProfile } from '../services/customerAuthService';
 import ProductCard from '../components/ProductCard';
+import { getProductPathSegment } from '../utils/productSeo';
+import { getNewsPathSegment } from '../utils/newsSeo';
 import '../css/Home.css';
 
 const Home = ({ addToCart, user }) => {
@@ -190,7 +192,7 @@ const Home = ({ addToCart, user }) => {
   };
 
   const openProduct = (product) => {
-    navigate(`/products?product=${encodeURIComponent(product.id)}`);
+    navigate(`/products/${getProductPathSegment(product)}`);
   };
 
   const openCategory = (categoryId) => {
@@ -463,8 +465,8 @@ const Home = ({ addToCart, user }) => {
             </div>
             <div className="store-home-news-grid">
               {news.map((item) => (
-                <Link to={`/news/${item.id}`} key={item.id} className="store-home-news-card">
-                  {item.imageUrl ? <img src={item.imageUrl} alt="" loading="lazy" /> : <span className="store-home-news-placeholder">✦</span>}
+                <Link to={`/news/${getNewsPathSegment(item)}`} key={item.id} className="store-home-news-card">
+                  {item.imageUrl ? <img src={item.imageUrl} alt={item.imageAlt || item.title} loading="lazy" /> : <span className="store-home-news-placeholder">✦</span>}
                   <div><small>{item.createdAt ? new Date(item.createdAt).toLocaleDateString('vi-VN') : 'Tin từ cửa hàng'}</small><h3>{item.title}</h3><p>{item.summary || item.content}</p></div>
                 </Link>
               ))}

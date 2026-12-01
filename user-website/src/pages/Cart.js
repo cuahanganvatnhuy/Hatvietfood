@@ -44,6 +44,7 @@ const Cart = ({ cartItems, onUpdateQuantity, onRemove, onClear, onSyncCart, user
   const [voucherModalOpen, setVoucherModalOpen] = useState(false);
   const [selectedVoucherId, setSelectedVoucherId] = useState(requestedVoucherId);
   const [pendingVoucherId, setPendingVoucherId] = useState(requestedVoucherId);
+  const hasViewOnlyItems = cartItems.some((item) => item.isPurchasable === false);
   const subtotal = cartItems.reduce((sum, item) => sum + Number(item.price || 0) * item.quantity, 0);
   const availablePoints = Math.max(0, Math.floor(Number(customerProfile?.points) || 0));
   const availableVouchers = customerVouchers.filter((voucher) => (
@@ -245,6 +246,7 @@ const Cart = ({ cartItems, onUpdateQuantity, onRemove, onClear, onSyncCart, user
             originalPrice: Number(product.originalPrice ?? product.price) || 0,
             flashSale: product.flashSale || null,
             stock: Number(product.stock) || 0,
+            isPurchasable: product.isPurchasable !== false,
             imageUrl: Array.isArray(product.imageUrls) && product.imageUrls.length > 0
               ? product.imageUrls[0]
               : product.imageUrl || ''
@@ -283,6 +285,9 @@ const Cart = ({ cartItems, onUpdateQuantity, onRemove, onClear, onSyncCart, user
         const latestProduct = currentProducts.find((product) => product.id === item.id);
         if (!latestProduct) {
           throw new Error(`"${item.name}" hiện không còn được bán. Vui lòng xóa sản phẩm này khỏi giỏ hàng.`);
+        }
+        if (latestProduct.isPurchasable === false) {
+          throw new Error(`"${item.name}" hiện chỉ để xem và không thể đặt mua. Vui lòng xóa sản phẩm này khỏi giỏ hàng.`);
         }
         const stock = Number(latestProduct.stock) || 0;
         if (stock < item.quantity) {
@@ -633,6 +638,9 @@ const Cart = ({ cartItems, onUpdateQuantity, onRemove, onClear, onSyncCart, user
                         <small>Flash Sale · giá gốc <del>{formatPrice(item.originalPrice)}</del></small>
                       )}
                     </div>
+                    {item.isPurchasable === false && (
+                      <small className="store-cart-stock-warning">Sản phẩm hiện chỉ để xem, vui lòng xóa khỏi giỏ hàng.</small>
+                    )}
                     {Number(item.stock) < item.quantity && (
                       <small className="store-cart-stock-warning">Chỉ còn {item.stock} sản phẩm</small>
                     )}
@@ -645,6 +653,7 @@ const Cart = ({ cartItems, onUpdateQuantity, onRemove, onClear, onSyncCart, user
                         max={Math.max(1, Number(item.stock) || 1)}
                         value={item.quantity}
                         onChange={(event) => onUpdateQuantity(item.id, Number(event.target.value) || 1)}
+                        disabled={item.isPurchasable === false}
                       />
                       <button type="button" onClick={() => onRemove(item.id)}>Xóa</button>
                     </div>
@@ -782,6 +791,11 @@ const Cart = ({ cartItems, onUpdateQuantity, onRemove, onClear, onSyncCart, user
                 </div>
                 {paymentSettingsError && <p className="store-checkout-error" role="alert">{paymentSettingsError}</p>}
                 {checkoutError && <p className="store-checkout-error" role="alert">{checkoutError}</p>}
+                {hasViewOnlyItems && (
+                  <p className="store-checkout-error" role="alert">
+                    Giỏ hàng có sản phẩm chỉ để xem. Vui lòng xóa sản phẩm đó trước khi đặt hàng.
+                  </p>
+                )}
                 <div className="store-checkout-total">
                   <span>{totalDiscount > 0 ? 'Tổng tiền hàng' : 'Tổng thanh toán'}</span>
                   <strong>{formatPrice(subtotal)}</strong>
@@ -808,7 +822,7 @@ const Cart = ({ cartItems, onUpdateQuantity, onRemove, onClear, onSyncCart, user
                 <button
                   type="submit"
                   className="store-checkout-submit"
-                  disabled={submitting || !cartHydrated || cartItems.length === 0}
+                  disabled={submitting || !cartHydrated || cartItems.length === 0 || hasViewOnlyItems}
                   aria-busy={submitting}
                 >
                   {submitting && (

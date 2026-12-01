@@ -1,11 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { getActiveProducts, getAllCategories } from '../services/dataService';
 import ProductCard from '../components/ProductCard';
 import {
   getProductDescriptionText,
   sanitizeProductDescription
 } from '../utils/productDescription';
+import {
+  getProductPathSegment,
+  getProductSeoImageUrls
+} from '../utils/productSeo';
 import '../css/Products.css';
 
 const getProductImages = (product) => {
@@ -13,6 +17,29 @@ const getProductImages = (product) => {
     return product.imageUrls.slice(0, 5);
   }
   return product.imageUrl ? [product.imageUrl] : [];
+};
+
+const updateProductMetadata = (product) => {
+  if (!product) return;
+  const title = product.metaTitle || `${product.name || 'Sản phẩm'} | NP Food`;
+  const description = product.metaDescription || getProductDescriptionText(product.description).replace(/\s+/g, ' ').trim().slice(0, 160);
+  document.title = title;
+
+  const setMeta = (selector, content) => {
+    let element = document.querySelector(selector);
+    if (!element) {
+      element = document.createElement('meta');
+      const [, attribute, value] = selector.match(/meta\[(name|property)="([^"]+)"\]/) || [];
+      if (!attribute || !value) return;
+      element.setAttribute(attribute, value);
+      document.head.appendChild(element);
+    }
+    element.setAttribute('content', content);
+  };
+
+  setMeta('meta[name="description"]', description);
+  setMeta('meta[property="og:title"]', title);
+  setMeta('meta[property="og:description"]', description);
 };
 
 const Products = ({ addToCart }) => {
@@ -27,6 +54,7 @@ const Products = ({ addToCart }) => {
   const [quantity, setQuantity] = useState(1);
   const [cartNotice, setCartNotice] = useState('');
   const [searchParams, setSearchParams] = useSearchParams();
+  const { productSlug } = useParams();
   const navigate = useNavigate();
   const selectedCategory = searchParams.get('category') || '';
   const requestedProductId = searchParams.get('product') || '';
@@ -41,19 +69,63 @@ const Products = ({ addToCart }) => {
   }, [searchQuery]);
 
   useEffect(() => {
-    if (!requestedProductId) {
+    if (!requestedProductId && !productSlug) {
       setSelectedProduct(null);
       return;
     }
     if (products.length === 0) return;
-    const requestedProduct = products.find((product) => product.id === requestedProductId);
+    const requestedProduct = productSlug
+      ? products.find((product) => getProductPathSegment(product) === productSlug) ||
+        products.find((product) => product.slug === productSlug)
+      : products.find((product) => product.id === requestedProductId);
+    setSelectedProduct(requestedProduct || null);
     if (requestedProduct) {
-      setSelectedProduct(requestedProduct);
       setSelectedImageIndex(0);
       setQuantity(1);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-  }, [products, requestedProductId]);
+  }, [products, requestedProductId, productSlug]);
+
+  useEffect(() => {
+    if (!selectedProduct) return undefined;
+    updateProductMetadata(selectedProduct);
+    const existingScript = document.getElementById('product-json-ld');
+    const currentProductUrl = `${window.location.origin}${window.location.pathname}`;
+    if (existingScript) {
+      const existingSchema = JSON.parse(existingScript.textContent || '{}');
+      if (existingSchema.url === currentProductUrl) return undefined;
+    }
+    if (existingScript) existingScript.remove();
+    const script = document.createElement('script');
+    script.id = 'product-json-ld';
+    script.type = 'application/ld+json';
+    script.textContent = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'Product',
+      name: selectedProduct.name,
+      url: currentProductUrl,
+      description: getProductDescriptionText(selectedProduct.description),
+      image: getProductSeoImageUrls(selectedProduct),
+      sku: selectedProduct.sku || undefined,
+      brand: { '@type': 'Brand', name: 'NP Food' },
+      ...(selectedProduct.isPurchasable !== false ? {
+        offers: {
+          '@type': 'Offer',
+          priceCurrency: 'VND',
+          price: Number(selectedProduct.price) || 0,
+          availability: Number(selectedProduct.stock) > 0
+            ? 'https://schema.org/InStock'
+            : 'https://schema.org/OutOfStock'
+        }
+      } : {})
+    });
+    document.head.appendChild(script);
+
+    return () => {
+      script.remove();
+      document.title = 'NP Food';
+    };
+  }, [selectedProduct]);
 
   const fetchProducts = async () => {
     try {
@@ -122,16 +194,15 @@ const Products = ({ addToCart }) => {
     setSelectedImageIndex(0);
     setQuantity(1);
     setCartNotice('');
-    const nextParams = new URLSearchParams(searchParams);
-    nextParams.set('product', product.id);
-    setSearchParams(nextParams);
+    navigate(`/products/${getProductPathSegment(product)}`);
   };
 
   const closeProduct = () => {
     setSelectedProduct(null);
     const nextParams = new URLSearchParams(searchParams);
     nextParams.delete('product');
-    setSearchParams(nextParams, { replace: true });
+    const query = nextParams.toString();
+    navigate(`/products${query ? `?${query}` : ''}`, { replace: true });
   };
   const selectedImages = selectedProduct ? getProductImages(selectedProduct) : [];
   const selectedCategoryName = categories.find((category) => category.id === selectedCategory)?.name;
@@ -153,6 +224,7 @@ const Products = ({ addToCart }) => {
   const hasSelectedProductFlashSale = selectedProduct?.flashSale &&
     Number(selectedProduct.originalPrice) > Number(selectedProduct.price);
   const availableStock = Number(selectedProduct?.stock) || 0;
+  const isSelectedProductPurchasable = selectedProduct?.isPurchasable !== false;
 
   const changeSelectedImage = (direction) => {
     if (selectedImages.length < 2) return;
@@ -190,7 +262,7 @@ const Products = ({ addToCart }) => {
               {selectedImages.length > 0 ? (
                 <img
                   src={selectedImages[selectedImageIndex]}
-                  alt={selectedProduct.name || 'Sản phẩm'}
+                  alt={selectedProduct.imageAlt || selectedProduct.name || 'Sản phẩm'}
                   style={{
                     width: '100%',
                     height: '100%',
@@ -255,9 +327,13 @@ const Products = ({ addToCart }) => {
               )}
             </div>
 
-            <div className={`store-product-detail-stock ${availableStock > 0 ? '' : 'out-of-stock'}`}>
+            <div className={`store-product-detail-stock ${
+              !isSelectedProductPurchasable || availableStock <= 0 ? 'out-of-stock' : ''
+            }`}>
               <span aria-hidden="true" />
-              {availableStock > 0 ? `Còn ${availableStock} sản phẩm` : 'Tạm hết hàng'}
+              {!isSelectedProductPurchasable
+                ? 'Sản phẩm hiện chỉ để xem, chưa mở bán'
+                : availableStock > 0 ? `Còn ${availableStock} sản phẩm` : 'Tạm hết hàng'}
             </div>
 
             <dl className="store-product-detail-specs">
@@ -273,11 +349,13 @@ const Products = ({ addToCart }) => {
               )}
               <div>
                 <dt>Tình trạng</dt>
-                <dd>{availableStock > 0 ? 'Đang kinh doanh' : 'Tạm hết hàng'}</dd>
+                <dd>{!isSelectedProductPurchasable
+                  ? 'Chỉ xem'
+                  : availableStock > 0 ? 'Đang kinh doanh' : 'Tạm hết hàng'}</dd>
               </div>
             </dl>
 
-            <div className="store-product-detail-quantity">
+            {isSelectedProductPurchasable && <div className="store-product-detail-quantity">
               <span>Số lượng</span>
               <div>
                 <button
@@ -298,7 +376,7 @@ const Products = ({ addToCart }) => {
                   +
                 </button>
               </div>
-            </div>
+            </div>}
             {cartNotice && <p className="store-product-cart-notice" role="status">{cartNotice}</p>}
           </section>
         </div>
@@ -345,7 +423,7 @@ const Products = ({ addToCart }) => {
         )}
       </div>
 
-      <footer className="store-product-detail-sticky">
+      {isSelectedProductPurchasable && <footer className="store-product-detail-sticky">
         <div className="store-product-detail-sticky-product">
           {selectedImages[0] ? (
             <img src={selectedImages[0]} alt="" />
@@ -375,7 +453,7 @@ const Products = ({ addToCart }) => {
             Mua ngay
           </button>
         </div>
-      </footer>
+      </footer>}
     </div>
   ) : (
     <div className="store-products-page">

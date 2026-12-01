@@ -21,6 +21,129 @@ const formatNotificationTime = (value) => {
   });
 };
 
+const MenuIcon = ({ name, size = 20 }) => {
+  const icons = {
+    dashboard: (
+      <>
+        <rect x="3" y="3" width="7" height="7" rx="1" />
+        <rect x="14" y="3" width="7" height="7" rx="1" />
+        <rect x="3" y="14" width="7" height="7" rx="1" />
+        <rect x="14" y="14" width="7" height="7" rx="1" />
+      </>
+    ),
+    products: (
+      <>
+        <path d="M21 8l-9-5-9 5 9 5 9-5z" />
+        <path d="M3 8v9l9 5 9-5V8M12 13v9" />
+      </>
+    ),
+    categories: (
+      <>
+        <path d="M3 7h6l2 2h10v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" />
+        <path d="M3 7V5a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v2" />
+      </>
+    ),
+    seo: (
+      <>
+        <circle cx="10.5" cy="10.5" r="6.5" />
+        <path d="M15.5 15.5L21 21M8 10.5h5M10.5 8v5" />
+      </>
+    ),
+    orders: (
+      <>
+        <path d="M6 2h12a2 2 0 0 1 2 2v16H4V4a2 2 0 0 1 2-2z" />
+        <path d="M8 7h8M8 11h8M8 15h5" />
+      </>
+    ),
+    payment: (
+      <>
+        <rect x="2" y="5" width="20" height="14" rx="2" />
+        <path d="M2 10h20M6 15h4" />
+      </>
+    ),
+    customers: (
+      <>
+        <circle cx="9" cy="8" r="3" />
+        <circle cx="17" cy="9" r="2" />
+        <path d="M3 19c.5-4 3-6 6-6s5.5 2 6 6M14 14c3-.8 5.5.7 6.5 4" />
+      </>
+    ),
+    banner: (
+      <>
+        <rect x="3" y="5" width="18" height="14" rx="2" />
+        <circle cx="8" cy="10" r="1.5" />
+        <path d="M3 16l5-4 4 3 3-2 6 5" />
+      </>
+    ),
+    megaphone: (
+      <>
+        <path d="M3 11v2a2 2 0 0 0 2 2h3l9 5V4L8 9H5a2 2 0 0 0-2 2z" />
+        <path d="M8 15l1 5h4l-2-4M21 9v6" />
+      </>
+    ),
+    voucher: (
+      <>
+        <path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6V8z" />
+        <path d="M13 7v10M9.5 10l7 4" />
+      </>
+    ),
+    loyalty: (
+      <>
+        <circle cx="12" cy="8" r="4" />
+        <path d="M9 12l-2 8 5-3 5 3-2-8M8 5l-2-2M16 5l2-2" />
+      </>
+    ),
+    flash: <path d="M13 2L4 14h7l-1 8 10-13h-7l0-7z" />,
+    store: (
+      <>
+        <path d="M3 9l2-5h14l2 5" />
+        <path d="M5 9v11h14V9M9 20v-6h6v6" />
+        <path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0" />
+      </>
+    ),
+    phone: (
+      <>
+        <path d="M6.5 3h3l1.5 5-2 2c1.5 3 3.5 5 6.5 6.5l2-2 4 1.5v3c0 1.1-.9 2-2 2C10 20 4 14 4 5.5c0-1.1.9-2.5 2.5-2.5z" />
+      </>
+    ),
+    chat: (
+      <>
+        <path d="M21 15a3 3 0 0 1-3 3H9l-6 3v-5a3 3 0 0 1-1-2V6a3 3 0 0 1 3-3h13a3 3 0 0 1 3 3v9z" />
+        <path d="M7 8h10M7 12h7" />
+      </>
+    ),
+    information: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 11v6M12 7h.01" />
+      </>
+    ),
+    news: (
+      <>
+        <path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5" />
+        <path d="M2 6v12a2 2 0 0 0 2 2h16" />
+      </>
+    )
+  };
+
+  return (
+    <svg
+      className="menu-icon-svg"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.65"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {icons[name] || icons.dashboard}
+    </svg>
+  );
+};
+
 const countCustomerMessagesAwaitingReply = (chats) => chats.reduce((total, chat) => {
   const lastShopMessageIndex = chat.messages.reduce(
     (lastIndex, message, index) => message.sender === 'shop' ? index : lastIndex,
@@ -83,26 +206,26 @@ const SidebarLayout = () => {
   }, [isNotificationOpen]);
 
   const mainMenuItems = [
-    { title: 'Dashboard', path: '/dashboard', icon: '📊' },
-    { title: 'Quản lý Sản phẩm', path: '/products', icon: '📦' },
-    { title: 'Danh mục sản phẩm', path: '/categories', icon: '📁' },
-    { title: 'SEO & Google', path: '/seo', icon: '🔎' },
-    { title: 'Quản lý Đơn hàng', path: '/orders', icon: '🧾' },
-    { title: 'Cài đặt thanh toán', path: '/payment-settings', icon: '💳' },
-    { title: 'Tài khoản khách', path: '/customers', icon: '👥' },
-    { title: 'Quản lý Banner', path: '/banner', icon: '🖼️' },
+    { title: 'Dashboard', path: '/dashboard', icon: 'dashboard' },
+    { title: 'Quản lý Sản phẩm', path: '/products', icon: 'products' },
+    { title: 'Danh mục sản phẩm', path: '/categories', icon: 'categories' },
+    { title: 'SEO & Google', path: '/seo', icon: 'seo' },
+    { title: 'Quản lý Đơn hàng', path: '/orders', icon: 'orders' },
+    { title: 'Cài đặt thanh toán', path: '/payment-settings', icon: 'payment' },
+    { title: 'Tài khoản khách', path: '/customers', icon: 'customers' },
+    { title: 'Quản lý Banner', path: '/banner', icon: 'banner' },
   ];
   const marketingItems = [
-    { title: 'Quản lý Voucher', path: '/vouchers', icon: '🎟️' },
-    { title: 'Tích điểm & hạng', path: '/loyalty', icon: '⭐' },
-    { title: 'Flash Sale', path: '/flash-sales', icon: '⚡' },
-    { title: 'Kênh TMĐT', path: '/marketplace-channels', icon: '🛍️' },
+    { title: 'Quản lý Voucher', path: '/vouchers', icon: 'voucher' },
+    { title: 'Tích điểm & hạng', path: '/loyalty', icon: 'loyalty' },
+    { title: 'Flash Sale', path: '/flash-sales', icon: 'flash' },
+    { title: 'Kênh TMĐT', path: '/marketplace-channels', icon: 'store' },
   ];
   const informationItems = [
-    { title: 'Liên hệ cửa hàng', path: '/contact', icon: '📞' },
-    { title: 'Tin nhắn khách hàng', path: '/contact-messages', icon: '💬' },
-    { title: 'Giới thiệu cửa hàng', path: '/introduction', icon: 'ℹ️' },
-    { title: 'Tin tức', path: '/news', icon: '📰' },
+    { title: 'Liên hệ cửa hàng', path: '/contact', icon: 'phone' },
+    { title: 'Tin nhắn khách hàng', path: '/contact-messages', icon: 'chat' },
+    { title: 'Giới thiệu cửa hàng', path: '/introduction', icon: 'information' },
+    { title: 'Tin tức', path: '/news', icon: 'news' },
   ];
   const allMenuItems = [...mainMenuItems, ...marketingItems, ...informationItems];
   const [expandedGroups, setExpandedGroups] = useState(() => ({
@@ -133,7 +256,7 @@ const SidebarLayout = () => {
           if (window.innerWidth <= 768) setIsSidebarOpen(false);
         }}
       >
-        <span className="nav-icon">{item.icon}</span>
+        <span className="nav-icon"><MenuIcon name={item.icon} /></span>
         <span className="nav-text">{item.title}</span>
       </Link>
     </li>
@@ -169,8 +292,8 @@ const SidebarLayout = () => {
           <ul className="nav-list">
             {renderMenuItems(mainMenuItems)}
             {[
-              { key: 'marketing', title: 'Marketing', icon: '📣', items: marketingItems },
-              { key: 'information', title: 'Thông tin', icon: 'ℹ️', items: informationItems },
+              { key: 'marketing', title: 'Marketing', icon: 'megaphone', items: marketingItems },
+              { key: 'information', title: 'Thông tin', icon: 'information', items: informationItems },
             ].map((group) => {
               const isActive = group.items.some((item) => item.path === location.pathname);
               const isExpanded = expandedGroups[group.key];
@@ -184,7 +307,7 @@ const SidebarLayout = () => {
                     aria-controls={`${group.key}-menu`}
                     onClick={() => toggleGroup(group.key)}
                   >
-                    <span className="nav-icon">{group.icon}</span>
+                    <span className="nav-icon"><MenuIcon name={group.icon} /></span>
                     <span className="nav-text">{group.title}</span>
                     <span className="nav-group-chevron" aria-hidden="true">
                       {isExpanded ? '⌄' : '›'}

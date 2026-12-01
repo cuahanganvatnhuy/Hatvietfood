@@ -188,17 +188,31 @@
 }
 
 .nav-sublist .nav-icon {
+  width: 22px;
   flex-basis: 22px;
   min-width: 22px;
-  font-size: 18px;
 }
 
 .nav-icon {
-  font-size: 24px;
+  width: 34px;
   min-width: 34px;
   flex: 0 0 34px;
   display: flex;
+  align-items: center;
   justify-content: center;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.menu-icon-svg {
+  display: block;
+  flex: 0 0 auto;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.08));
+}
+
+.nav-link:hover .nav-icon,
+.nav-link.active .nav-icon,
+.nav-group-toggle.active .nav-icon {
+  color: #fff;
 }
 
 .nav-text {

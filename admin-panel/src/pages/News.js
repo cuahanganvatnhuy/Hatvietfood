@@ -1,16 +1,44 @@
 import { useState, useEffect, useMemo } from 'react';
 import { getAllNews, createNews, updateNews, deleteNews } from '../services/pageService.js';
 import LoadingSpinner from '../components/LoadingSpinner.js';
+import NewsContentEditor from '../components/NewsContentEditor.js';
+import { getNewsContentText, sanitizeNewsContent } from '../utils/newsContent.js';
 import '../css/News.css';
 
 const emptyForm = {
   title: '',
   content: '',
   summary: '',
+  slug: '',
+  metaTitle: '',
+  metaDescription: '',
   imageUrl: '',
+  imageAlt: '',
   author: 'Admin',
   published: true
 };
+
+const createNewsSlug = (value) => String(value || '')
+  .normalize('NFD')
+  .replace(/[\u0300-\u036f]/g, '')
+  .replace(/đ/gi, 'd')
+  .toLocaleLowerCase()
+  .replace(/[^a-z0-9]+/g, '-')
+  .replace(/^-+|-+$/g, '')
+  .slice(0, 90);
+
+const truncateText = (value, maxLength) => {
+  const text = String(value || '').replace(/\s+/g, ' ').trim();
+  if (text.length <= maxLength) return text;
+  const shortened = text.slice(0, maxLength - 1);
+  const lastSpace = shortened.lastIndexOf(' ');
+  return `${(lastSpace > maxLength * 0.7 ? shortened.slice(0, lastSpace) : shortened).trim()}…`;
+};
+
+const createMetaDescription = (summary, content) => (
+  truncateText(summary || getNewsContentText(content), 160)
+);
+const allowedCoverImageTypes = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
 
 const formatDate = (value) => {
   if (!value) return '—';
@@ -57,7 +85,11 @@ const News = () => {
       title: newsItem.title || '',
       content: newsItem.content || '',
       summary: newsItem.summary || '',
+      slug: newsItem.slug || createNewsSlug(newsItem.title),
+      metaTitle: newsItem.metaTitle || truncateText(newsItem.title ? `${newsItem.title} | NP Food` : '', 70),
+      metaDescription: newsItem.metaDescription || createMetaDescription(newsItem.summary, newsItem.content),
       imageUrl: newsItem.imageUrl || '',
+      imageAlt: newsItem.imageAlt || newsItem.title || '',
       author: newsItem.author || 'Admin',
       published: newsItem.published !== false
     });
@@ -77,12 +109,27 @@ const News = () => {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    if (!getNewsContentText(formData.content).trim()) {
+      alert('Hãy thêm phần nội dung chữ cho bài viết trước khi lưu.');
+      return;
+    }
     setSaving(true);
+    const newsData = {
+      ...formData,
+      content: sanitizeNewsContent(formData.content),
+      slug: createNewsSlug(formData.slug) || createNewsSlug(formData.title),
+      metaTitle: truncateText(formData.metaTitle || `${formData.title} | NP Food`, 70),
+      metaDescription: truncateText(
+        formData.metaDescription || createMetaDescription(formData.summary, formData.content),
+        160
+      ),
+      imageAlt: truncateText(formData.imageAlt || formData.title, 125)
+    };
     try {
       if (editingNews) {
-        await updateNews(editingNews.id, formData);
+        await updateNews(editingNews.id, newsData);
       } else {
-        await createNews(formData);
+        await createNews(newsData);
       }
       setShowModal(false);
       await fetchNews();
@@ -108,8 +155,12 @@ const News = () => {
     const file = event.currentTarget.files?.[0];
     event.currentTarget.value = '';
     if (!file) return;
-    if (!file.type.startsWith('image/')) {
-      alert('Vui lòng chọn tệp hình ảnh.');
+    if (!allowedCoverImageTypes.has(file.type)) {
+      alert('Ảnh đại diện chỉ hỗ trợ JPG, PNG, WebP hoặc GIF.');
+      return;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      alert('Ảnh đại diện không được vượt quá 8 MB.');
       return;
     }
     const reader = new FileReader();
@@ -227,7 +278,7 @@ const News = () => {
                           )}
                           <div className="news-article-info">
                             <strong>{item.title || 'Chưa có tiêu đề'}</strong>
-                            <span>{item.summary || item.content || 'Chưa có phần tóm tắt'}</span>
+                            <span>{item.summary || getNewsContentText(item.content) || 'Chưa có phần tóm tắt'}</span>
                           </div>
                         </div>
                       </td>
@@ -271,15 +322,54 @@ const News = () => {
               <div className="news-modal-body">
                 <div className="news-form-group">
                   <label htmlFor="news-title">Tiêu đề</label>
-                  <input id="news-title" value={formData.title} onChange={(event) => setFormData({ ...formData, title: event.target.value })} className="news-form-input" required />
+                  <input
+                    id="news-title"
+                    value={formData.title}
+                    maxLength={150}
+                    onChange={(event) => {
+                      const title = event.target.value;
+                      setFormData((current) => ({
+                        ...current,
+                        title,
+                        slug: editingNews ? current.slug : createNewsSlug(title),
+                        metaTitle: truncateText(title ? `${title} | NP Food` : '', 70),
+                        imageAlt: title
+                      }));
+                    }}
+                    className="news-form-input"
+                    required
+                  />
                 </div>
                 <div className="news-form-group">
                   <label htmlFor="news-summary">Tóm tắt</label>
-                  <textarea id="news-summary" value={formData.summary} onChange={(event) => setFormData({ ...formData, summary: event.target.value })} className="news-form-input news-textarea" rows={2} placeholder="Mô tả ngắn về bài viết..." />
+                  <textarea
+                    id="news-summary"
+                    value={formData.summary}
+                    onChange={(event) => {
+                      const summary = event.target.value;
+                      setFormData((current) => ({
+                        ...current,
+                        summary,
+                        metaDescription: createMetaDescription(summary, current.content)
+                      }));
+                    }}
+                    className="news-form-input news-textarea"
+                    rows={2}
+                    maxLength={300}
+                    placeholder="Tóm tắt ngắn, nêu rõ nội dung chính của bài viết..."
+                  />
                 </div>
                 <div className="news-form-group">
                   <label htmlFor="news-content">Nội dung</label>
-                  <textarea id="news-content" value={formData.content} onChange={(event) => setFormData({ ...formData, content: event.target.value })} className="news-form-input news-textarea" rows={7} required />
+                  <NewsContentEditor
+                    key={editingNews?.id || 'new-news'}
+                    initialValue={formData.content}
+                    onChange={(content) => setFormData((current) => ({
+                      ...current,
+                      content,
+                      metaDescription: createMetaDescription(current.summary, content)
+                    }))}
+                  />
                 </div>
                 <div className="news-form-group">
                   <label htmlFor="news-author">Tác giả</label>
@@ -287,7 +377,13 @@ const News = () => {
                 </div>
                 <div className="news-form-group">
                   <label htmlFor="news-image">Ảnh bài viết</label>
-                  <input id="news-image" type="file" accept="image/*" onChange={handleImageUpload} className="news-file-input" />
+                  <input
+                    id="news-image"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/gif"
+                    onChange={handleImageUpload}
+                    className="news-file-input"
+                  />
                   <div className="news-image-picker">
                     <label htmlFor="news-image" className="news-image-add">
                       <span>＋</span>
@@ -301,6 +397,60 @@ const News = () => {
                     )}
                   </div>
                 </div>
+                <fieldset className="news-seo-section">
+                  <legend>SEO bài viết</legend>
+                  <p>Tự điền theo tiêu đề và tóm tắt; bạn có thể chỉnh lại trước khi đăng.</p>
+                  <div className="news-seo-grid">
+                    <div className="news-form-group">
+                      <label htmlFor="news-slug">Đường dẫn thân thiện</label>
+                      <input
+                        id="news-slug"
+                        value={formData.slug}
+                        onChange={(event) => setFormData((current) => ({
+                          ...current,
+                          slug: createNewsSlug(event.target.value)
+                        }))}
+                        className="news-form-input"
+                        maxLength={90}
+                        placeholder="ten-bai-viet"
+                      />
+                    </div>
+                    <div className="news-form-group">
+                      <label htmlFor="news-image-alt">Mô tả ảnh đại diện (ALT)</label>
+                      <input
+                        id="news-image-alt"
+                        value={formData.imageAlt}
+                        onChange={(event) => setFormData((current) => ({ ...current, imageAlt: event.target.value }))}
+                        className="news-form-input"
+                        maxLength={125}
+                      />
+                      <small>{formData.imageAlt.length}/125 ký tự</small>
+                    </div>
+                    <div className="news-form-group">
+                      <label htmlFor="news-meta-title">Tiêu đề SEO</label>
+                      <input
+                        id="news-meta-title"
+                        value={formData.metaTitle}
+                        onChange={(event) => setFormData((current) => ({ ...current, metaTitle: event.target.value }))}
+                        className="news-form-input"
+                        maxLength={70}
+                      />
+                      <small>{formData.metaTitle.length}/70 ký tự</small>
+                    </div>
+                    <div className="news-form-group">
+                      <label htmlFor="news-meta-description">Mô tả SEO</label>
+                      <textarea
+                        id="news-meta-description"
+                        value={formData.metaDescription}
+                        onChange={(event) => setFormData((current) => ({ ...current, metaDescription: event.target.value }))}
+                        className="news-form-input news-textarea"
+                        rows={3}
+                        maxLength={160}
+                      />
+                      <small>{formData.metaDescription.length}/160 ký tự</small>
+                    </div>
+                  </div>
+                </fieldset>
                 <label className="news-publish-toggle">
                   <input type="checkbox" checked={formData.published} onChange={(event) => setFormData({ ...formData, published: event.target.checked })} />
                   <span>Hiển thị bài viết sau khi lưu</span>

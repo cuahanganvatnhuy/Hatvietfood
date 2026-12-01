@@ -80,16 +80,21 @@ const ProductCard = ({ product, category, onOpen, onAdd }) => {
             <span className={`store-product-stock ${inStock ? '' : 'out-of-stock'}`}>
               {inStock ? `Còn ${product.stock} sản phẩm` : 'Tạm hết hàng'}
             </span>
+            {product.isPurchasable === false && (
+              <small className="store-product-view-only">Chỉ xem · chưa mở bán</small>
+            )}
           </div>
-          <button
-            type="button"
-            className="store-product-add"
-            onClick={() => onAdd(product)}
-            disabled={!inStock}
-            aria-label={`Thêm ${product.name} vào giỏ hàng`}
-          >
-            ＋
-          </button>
+          {product.isPurchasable !== false && (
+            <button
+              type="button"
+              className="store-product-add"
+              onClick={() => onAdd(product)}
+              disabled={!inStock}
+              aria-label={`Thêm ${product.name} vào giỏ hàng`}
+            >
+              ＋
+            </button>
+          )}
         </div>
       </div>
     </article>

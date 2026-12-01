@@ -5,6 +5,7 @@ import {
   deleteProduct,
   deleteProducts,
   getAllProducts,
+  setProductsPurchasable,
   updateProduct
 } from '../services/productService.js';
 import { getAllCategories } from '../services/categoryService.js';
@@ -25,6 +26,27 @@ import '../css/Products.css';
 
 const MAX_PRODUCT_IMAGES = 5;
 
+const createProductSeoSlug = (value) => String(value || '')
+  .normalize('NFD')
+  .replace(/[\u0300-\u036f]/g, '')
+  .replace(/đ/gi, 'd')
+  .toLocaleLowerCase()
+  .replace(/[^a-z0-9]+/g, '-')
+  .replace(/^-+|-+$/g, '')
+  .slice(0, 90);
+
+const truncateSeoText = (value, maxLength) => {
+  const text = String(value || '').replace(/\s+/g, ' ').trim();
+  if (text.length <= maxLength) return text;
+  const shortened = text.slice(0, maxLength - 1);
+  const lastSpace = shortened.lastIndexOf(' ');
+  return `${(lastSpace > maxLength * 0.7 ? shortened.slice(0, lastSpace) : shortened).trim()}…`;
+};
+
+const getSeoMetaDescription = (description) => (
+  truncateSeoText(getProductDescriptionText(description), 160)
+);
+
 const getProductImages = (product) => {
   if (Array.isArray(product.imageUrls) && product.imageUrls.length > 0) {
     return product.imageUrls.slice(0, MAX_PRODUCT_IMAGES);
@@ -40,7 +62,12 @@ const emptyForm = {
   stock: '',
   categoryId: '',
   imageUrls: [],
-  isActive: true
+  slug: '',
+  metaTitle: '',
+  metaDescription: '',
+  imageAlt: '',
+  isActive: true,
+  isPurchasable: true
 };
 
 const Products = () => {
@@ -54,16 +81,59 @@ const Products = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [productsPerPage, setProductsPerPage] = useState(10);
   const [selectedProductIds, setSelectedProductIds] = useState([]);
-  const [bulkDeleteError, setBulkDeleteError] = useState('');
+  const [bulkActionError, setBulkActionError] = useState('');
   const [deletingSelected, setDeletingSelected] = useState(false);
+  const [updatingSelected, setUpdatingSelected] = useState(false);
   const [uploadingImages, setUploadingImages] = useState(false);
   const [spreadsheetBusy, setSpreadsheetBusy] = useState(false);
+  const [openProductActionMenu, setOpenProductActionMenu] = useState(null);
   const importFileRef = useRef(null);
+  const productActionMenuRef = useRef(null);
+  const productActionButtonRefs = useRef(new Map());
+  const openProductActionMenuId = openProductActionMenu?.productId;
 
   useEffect(() => {
     fetchProducts();
     fetchCategories();
   }, []);
+
+  useEffect(() => {
+    if (!openProductActionMenuId) return undefined;
+
+    const closeOnOutsideClick = (event) => {
+      const trigger = productActionButtonRefs.current.get(openProductActionMenuId);
+      if (productActionMenuRef.current?.contains(event.target) || trigger?.contains(event.target)) return;
+      setOpenProductActionMenu(null);
+    };
+    const closeOnEscape = (event) => {
+      if (event.key !== 'Escape') return;
+      productActionButtonRefs.current.get(openProductActionMenuId)?.focus();
+      setOpenProductActionMenu(null);
+    };
+    const repositionMenu = () => {
+      const trigger = productActionButtonRefs.current.get(openProductActionMenuId);
+      if (!trigger?.isConnected) {
+        setOpenProductActionMenu(null);
+        return;
+      }
+      setOpenProductActionMenu((current) => (
+        current?.productId === openProductActionMenuId
+          ? { ...current, ...getProductActionMenuPosition(trigger) }
+          : current
+      ));
+    };
+
+    document.addEventListener('mousedown', closeOnOutsideClick);
+    window.addEventListener('keydown', closeOnEscape);
+    window.addEventListener('resize', repositionMenu);
+    window.addEventListener('scroll', repositionMenu, true);
+    return () => {
+      document.removeEventListener('mousedown', closeOnOutsideClick);
+      window.removeEventListener('keydown', closeOnEscape);
+      window.removeEventListener('resize', repositionMenu);
+      window.removeEventListener('scroll', repositionMenu, true);
+    };
+  }, [openProductActionMenuId]);
 
   const fetchProducts = async () => {
     try {
@@ -92,6 +162,24 @@ const Products = () => {
     setShowModal(true);
   };
 
+  const handleNameChange = (name) => {
+    setFormData((current) => ({
+      ...current,
+      name,
+      slug: createProductSeoSlug(name),
+      metaTitle: truncateSeoText(name ? `${name} | NP Food` : '', 70),
+      imageAlt: name ? `${name} - NP Food` : ''
+    }));
+  };
+
+  const handleDescriptionChange = (description) => {
+    setFormData((current) => ({
+      ...current,
+      description,
+      metaDescription: getSeoMetaDescription(description)
+    }));
+  };
+
   const handleEditProduct = (product) => {
     setEditingProduct(product);
     setFormData({
@@ -102,7 +190,12 @@ const Products = () => {
       stock: product.stock ?? '',
       categoryId: product.categoryId || '',
       imageUrls: getProductImages(product),
-      isActive: product.isActive !== false
+      slug: product.slug || createProductSeoSlug(product.name),
+      metaTitle: product.metaTitle || truncateSeoText(product.name ? `${product.name} | NP Food` : '', 70),
+      metaDescription: product.metaDescription || getSeoMetaDescription(product.description),
+      imageAlt: product.imageAlt || (product.name ? `${product.name} - NP Food` : ''),
+      isActive: product.isActive !== false,
+      isPurchasable: product.isPurchasable !== false
     });
     setShowModal(true);
   };
@@ -127,7 +220,7 @@ const Products = () => {
     if (!window.confirm(`Bạn có chắc chắn muốn xóa ${selectedIds.length} sản phẩm đã chọn? Thao tác này không thể hoàn tác.`)) return;
 
     setDeletingSelected(true);
-    setBulkDeleteError('');
+    setBulkActionError('');
     try {
       await deleteProducts(selectedIds);
       const deletedIds = new Set(selectedIds);
@@ -135,18 +228,47 @@ const Products = () => {
       setSelectedProductIds((current) => current.filter((id) => !deletedIds.has(id)));
     } catch (error) {
       console.error('Lỗi khi xóa các sản phẩm đã chọn:', error);
-      setBulkDeleteError(`Xóa sản phẩm thất bại: ${error.message || 'Vui lòng thử lại.'}`);
+      setBulkActionError(`Xóa sản phẩm thất bại: ${error.message || 'Vui lòng thử lại.'}`);
     } finally {
       setDeletingSelected(false);
+    }
+  };
+
+  const handleSetSelectedPurchasable = async (isPurchasable) => {
+    const selectedIds = products
+      .filter((product) => selectedProductIds.includes(product.id))
+      .map((product) => product.id);
+    if (selectedIds.length === 0) return;
+
+    setUpdatingSelected(true);
+    setBulkActionError('');
+    try {
+      await setProductsPurchasable(selectedIds, isPurchasable);
+      const selectedIdSet = new Set(selectedIds);
+      setProducts((current) => current.map((product) => (
+        selectedIdSet.has(product.id) ? { ...product, isPurchasable } : product
+      )));
+    } catch (error) {
+      console.error('Lỗi khi cập nhật trạng thái bán hàng loạt:', error);
+      setBulkActionError(`Cập nhật trạng thái thất bại: ${error.message || 'Vui lòng thử lại.'}`);
+    } finally {
+      setUpdatingSelected(false);
     }
   };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
     const images = formData.imageUrls.slice(0, MAX_PRODUCT_IMAGES);
+    const generatedSlug = createProductSeoSlug(formData.name);
+    const generatedMetaTitle = truncateSeoText(formData.name ? `${formData.name} | NP Food` : '', 70);
+    const generatedMetaDescription = getSeoMetaDescription(formData.description);
     const productData = {
       ...formData,
       description: sanitizeProductDescription(formData.description),
+      slug: createProductSeoSlug(formData.slug) || generatedSlug,
+      metaTitle: truncateSeoText(formData.metaTitle || generatedMetaTitle, 70),
+      metaDescription: truncateSeoText(formData.metaDescription || generatedMetaDescription, 160),
+      imageAlt: truncateSeoText(formData.imageAlt || (formData.name ? `${formData.name} - NP Food` : ''), 125),
       imageUrls: images,
       imageUrl: images[0] || '',
       price: Number(formData.price),
@@ -175,6 +297,27 @@ const Products = () => {
       console.error('Lỗi khi cập nhật trạng thái sản phẩm:', error);
       alert('Cập nhật trạng thái thất bại: ' + error.message);
     }
+  };
+
+  const handleTogglePurchasable = async (product) => {
+    try {
+      await updateProduct(product.id, { isPurchasable: product.isPurchasable === false });
+      await fetchProducts();
+    } catch (error) {
+      console.error('Lỗi khi cập nhật trạng thái bán sản phẩm:', error);
+      alert('Cập nhật trạng thái bán thất bại: ' + error.message);
+    }
+  };
+
+  const toggleProductActionMenu = (event, productId) => {
+    if (openProductActionMenu?.productId === productId) {
+      setOpenProductActionMenu(null);
+      return;
+    }
+    setOpenProductActionMenu({
+      productId,
+      ...getProductActionMenuPosition(event.currentTarget)
+    });
   };
 
   const handleImageUpload = async (event) => {
@@ -308,8 +451,8 @@ const Products = () => {
     firstVisibleProduct,
     firstVisibleProduct + productsPerPage
   );
-  const allCurrentPageSelected = paginatedProducts.length > 0 &&
-    paginatedProducts.every((product) => selectedProductIds.includes(product.id));
+  const allFilteredProductsSelected = filteredProducts.length > 0 &&
+    filteredProducts.every((product) => selectedProductIds.includes(product.id));
   const activeProducts = products.filter((product) => product.isActive !== false).length;
 
   return (
@@ -362,16 +505,34 @@ const Products = () => {
                 aria-label="Tìm sản phẩm"
               />
               {selectedProductIds.length > 0 && (
+                <>
+                  <button
+                    type="button"
+                    className="product-bulk-action is-selling"
+                    onClick={() => handleSetSelectedPurchasable(true)}
+                    disabled={deletingSelected || updatingSelected}
+                  >
+                    {updatingSelected ? 'Đang cập nhật...' : `Bán đã chọn (${selectedProductIds.length})`}
+                  </button>
+                  <button
+                    type="button"
+                    className="product-bulk-action is-view-only"
+                    onClick={() => handleSetSelectedPurchasable(false)}
+                    disabled={deletingSelected || updatingSelected}
+                  >
+                    {updatingSelected ? 'Đang cập nhật...' : `Chỉ xem đã chọn (${selectedProductIds.length})`}
+                  </button>
                 <button
                   type="button"
                   className="product-bulk-delete"
                   onClick={handleDeleteSelectedProducts}
-                  disabled={deletingSelected}
+                  disabled={deletingSelected || updatingSelected}
                 >
                   {deletingSelected
                     ? 'Đang xóa...'
                     : `Xóa đã chọn (${selectedProductIds.length})`}
                 </button>
+                </>
               )}
               <button
                 type="button"
@@ -409,8 +570,8 @@ const Products = () => {
             </div>
           </div>
 
-          {bulkDeleteError && (
-            <p className="product-bulk-delete-error" role="alert">{bulkDeleteError}</p>
+          {bulkActionError && (
+            <p className="product-bulk-error" role="alert">{bulkActionError}</p>
           )}
 
           {loading ? (
@@ -434,15 +595,15 @@ const Products = () => {
                       <input
                         type="checkbox"
                         className="product-select-checkbox"
-                        aria-label="Chọn tất cả sản phẩm trên trang này"
-                        checked={allCurrentPageSelected}
-                        disabled={deletingSelected}
+                        aria-label="Chọn tất cả sản phẩm trong danh sách"
+                        checked={allFilteredProductsSelected}
+                        disabled={deletingSelected || updatingSelected}
                         onChange={(event) => {
                           const shouldSelect = event.target.checked;
-                          const currentPageIds = paginatedProducts.map((product) => product.id);
+                          const filteredProductIds = filteredProducts.map((product) => product.id);
                           setSelectedProductIds((current) => {
                             const next = new Set(current);
-                            currentPageIds.forEach((id) => {
+                            filteredProductIds.forEach((id) => {
                               if (shouldSelect) next.add(id);
                               else next.delete(id);
                             });
@@ -471,7 +632,7 @@ const Products = () => {
                             className="product-select-checkbox"
                             aria-label={`Chọn sản phẩm ${product.name}`}
                             checked={selectedProductIds.includes(product.id)}
-                            disabled={deletingSelected}
+                            disabled={deletingSelected || updatingSelected}
                             onChange={(event) => {
                               setSelectedProductIds((current) => event.target.checked
                                 ? [...new Set([...current, product.id])]
@@ -508,24 +669,35 @@ const Products = () => {
                         <td className="product-price">{Number(product.price || 0).toLocaleString('vi-VN')} ₫</td>
                         <td>{Number(product.stock || 0).toLocaleString('vi-VN')}</td>
                         <td>
-                          <span className={`product-status ${product.isActive === false ? 'is-inactive' : 'is-active'}`}>
+                          <span className={`product-status ${
+                            product.isActive === false || product.isPurchasable === false ? 'is-inactive' : 'is-active'
+                          }`}>
                             <span className="product-status-dot" />
-                            {product.isActive === false ? 'Ngừng bán' : 'Đang bán'}
+                            {product.isActive === false
+                              ? 'Đã ẩn'
+                              : product.isPurchasable === false ? 'Chỉ xem' : 'Đang bán'}
                           </span>
                         </td>
                         <td>
                           <div className="product-actions">
-                            <button type="button" onClick={() => handleEditProduct(product)} className="product-action edit">Sửa</button>
-                            <button type="button" onClick={() => handleToggleActive(product)} className="product-action toggle">
-                              {product.isActive === false ? 'Mở bán' : 'Ẩn'}
-                            </button>
                             <button
+                              ref={(element) => {
+                                if (element) productActionButtonRefs.current.set(product.id, element);
+                                else productActionButtonRefs.current.delete(product.id);
+                              }}
                               type="button"
-                              onClick={() => handleDeleteProduct(product.id)}
-                              className="product-action delete"
-                              disabled={deletingSelected}
+                              className="product-action-menu-trigger"
+                              onClick={(event) => toggleProductActionMenu(event, product.id)}
+                              aria-label={`Thao tác ${product.name}`}
+                              aria-expanded={openProductActionMenu?.productId === product.id}
+                              aria-controls={`product-action-menu-${product.id}`}
+                              disabled={deletingSelected || updatingSelected}
                             >
-                              Xóa
+                              <svg aria-hidden="true" viewBox="0 0 20 20" focusable="false">
+                                <circle cx="4" cy="10" r="1.5" />
+                                <circle cx="10" cy="10" r="1.5" />
+                                <circle cx="16" cy="10" r="1.5" />
+                              </svg>
                             </button>
                           </div>
                         </td>
@@ -594,7 +766,7 @@ const Products = () => {
                 <div className="product-form-grid">
                   <div className="product-form-group">
                     <label className="product-form-label" htmlFor="product-name">Tên sản phẩm</label>
-                    <input id="product-name" value={formData.name} onChange={(event) => setFormData({ ...formData, name: event.target.value })} className="product-form-input" required />
+                    <input id="product-name" value={formData.name} onChange={(event) => handleNameChange(event.target.value)} className="product-form-input" required />
                   </div>
                   <div className="product-form-group">
                     <label className="product-form-label" htmlFor="product-sku">Mã sản phẩm</label>
@@ -605,10 +777,7 @@ const Products = () => {
                     <ProductDescriptionEditor
                       key={editingProduct?.id || 'new-product'}
                       initialValue={formData.description}
-                      onChange={(description) => setFormData((current) => ({
-                        ...current,
-                        description
-                      }))}
+                      onChange={handleDescriptionChange}
                     />
                   </div>
                   <div className="product-form-group">
@@ -626,6 +795,58 @@ const Products = () => {
                     <label className="product-form-label" htmlFor="product-stock">Số lượng tồn kho</label>
                     <input id="product-stock" type="number" min="0" step="1" value={formData.stock} onChange={(event) => setFormData({ ...formData, stock: event.target.value })} className="product-form-input" required />
                   </div>
+                  <fieldset className="product-form-full product-seo-section">
+                    <legend>SEO sản phẩm</legend>
+                    <p>Tự động điền từ tên và mô tả. Bạn có thể chỉnh lại trước khi lưu.</p>
+                    <div className="product-seo-grid">
+                      <div className="product-form-group">
+                        <label className="product-form-label" htmlFor="product-seo-slug">Đường dẫn thân thiện</label>
+                        <input
+                          id="product-seo-slug"
+                          value={formData.slug}
+                          onChange={(event) => setFormData((current) => ({ ...current, slug: createProductSeoSlug(event.target.value) }))}
+                          className="product-form-input"
+                          placeholder="ten-san-pham"
+                          maxLength={90}
+                        />
+                      </div>
+                      <div className="product-form-group">
+                        <label className="product-form-label" htmlFor="product-seo-image-alt">Tên ảnh ALT</label>
+                        <input
+                          id="product-seo-image-alt"
+                          value={formData.imageAlt}
+                          onChange={(event) => setFormData((current) => ({ ...current, imageAlt: event.target.value }))}
+                          className="product-form-input"
+                          placeholder="Tên sản phẩm - NP Food"
+                          maxLength={125}
+                        />
+                        <small>{formData.imageAlt.length}/125 ký tự</small>
+                      </div>
+                      <div className="product-form-group">
+                        <label className="product-form-label" htmlFor="product-seo-title">Tiêu đề SEO</label>
+                        <input
+                          id="product-seo-title"
+                          value={formData.metaTitle}
+                          onChange={(event) => setFormData((current) => ({ ...current, metaTitle: event.target.value }))}
+                          className="product-form-input"
+                          maxLength={70}
+                        />
+                        <small>{formData.metaTitle.length}/70 ký tự</small>
+                      </div>
+                      <div className="product-form-group">
+                        <label className="product-form-label" htmlFor="product-seo-description">Mô tả SEO</label>
+                        <textarea
+                          id="product-seo-description"
+                          value={formData.metaDescription}
+                          onChange={(event) => setFormData((current) => ({ ...current, metaDescription: event.target.value }))}
+                          className="product-form-input product-form-textarea"
+                          rows={3}
+                          maxLength={160}
+                        />
+                        <small>{formData.metaDescription.length}/160 ký tự</small>
+                      </div>
+                    </div>
+                  </fieldset>
                   <div className="product-form-group product-form-full">
                     <div className="product-images-heading">
                       <label className="product-form-label" htmlFor="product-image">Hình ảnh sản phẩm</label>
@@ -681,8 +902,51 @@ const Products = () => {
         </div>,
         document.body
       )}
+      {openProductActionMenu && (() => {
+        const product = products.find((item) => item.id === openProductActionMenu.productId);
+        if (!product) return null;
+        const closeMenu = () => setOpenProductActionMenu(null);
+        return createPortal(
+          <div
+            ref={productActionMenuRef}
+            id={`product-action-menu-${product.id}`}
+            className="product-action-menu"
+            style={{ top: openProductActionMenu.top, left: openProductActionMenu.left }}
+          >
+            <button type="button" onClick={() => { closeMenu(); handleEditProduct(product); }}>
+              Sửa
+            </button>
+            <button type="button" onClick={() => { closeMenu(); handleTogglePurchasable(product); }}>
+              {product.isPurchasable === false ? 'Bán' : 'Chỉ xem'}
+            </button>
+            <div className="product-action-menu-divider" />
+            <button type="button" onClick={() => { closeMenu(); handleToggleActive(product); }}>
+              {product.isActive === false ? 'Hiện' : 'Ẩn'}
+            </button>
+            <div className="product-action-menu-divider" />
+            <button
+              type="button"
+              className="is-danger"
+              onClick={() => { closeMenu(); handleDeleteProduct(product.id); }}
+            >
+              Xóa
+            </button>
+          </div>,
+          document.body
+        );
+      })()}
     </div>
   );
+};
+
+const getProductActionMenuPosition = (trigger) => {
+  const rect = trigger.getBoundingClientRect();
+  const menuHeight = 220;
+  const top = rect.bottom + menuHeight + 8 <= window.innerHeight
+    ? rect.bottom + 8
+    : Math.max(8, rect.top - menuHeight - 8);
+  const left = Math.max(12, Math.min(rect.right - 220, window.innerWidth - 232));
+  return { top, left };
 };
 
 export default Products;

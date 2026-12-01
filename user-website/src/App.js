@@ -44,6 +44,32 @@ function SeoMetadata() {
   useEffect(() => {
     let active = true;
     updateCanonicalUrl(pathname);
+    if (pathname.startsWith('/products/')) {
+      document.getElementById('news-article-json-ld')?.remove();
+      return () => { active = false; };
+    }
+    if (pathname.startsWith('/news/')) {
+      document.getElementById('product-json-ld')?.remove();
+      return () => { active = false; };
+    }
+    document.getElementById('product-json-ld')?.remove();
+    document.getElementById('news-article-json-ld')?.remove();
+
+    if (pathname === '/news') {
+      const description = 'Tin tức, mẹo sử dụng và thông tin hữu ích về thực phẩm từ NP Food.';
+      document.title = 'Tin tức | NP Food';
+      updateMetaTag('name', 'description', description);
+      updateMetaTag('property', 'og:title', 'Tin tức | NP Food');
+      updateMetaTag('property', 'og:description', description);
+      updateMetaTag('property', 'og:type', 'website');
+      updateMetaTag('property', 'og:image', defaultSeoSettings.shareImageUrl);
+      updateMetaTag('name', 'twitter:card', 'summary_large_image');
+      updateMetaTag('name', 'twitter:title', 'Tin tức | NP Food');
+      updateMetaTag('name', 'twitter:description', description);
+      updateMetaTag('name', 'twitter:image', defaultSeoSettings.shareImageUrl);
+      return () => { active = false; };
+    }
+
     const applySettings = (settings) => {
       document.title = settings.homeTitle;
       updateMetaTag('name', 'description', settings.homeDescription);
@@ -126,7 +152,8 @@ function App() {
         originalPrice: item.originalPrice,
         flashSale: item.flashSale,
         quantity: item.quantity,
-        stock: item.stock
+        stock: item.stock,
+        isPurchasable: item.isPurchasable
       }))));
     } catch (error) {
       console.error('Không thể lưu giỏ hàng:', error);
@@ -134,6 +161,10 @@ function App() {
   }, [cartItems]);
 
   const addToCart = (product, requestedQuantity = 1) => {
+    if (product.isPurchasable === false) {
+      alert('Sản phẩm hiện chỉ để xem, chưa mở bán.');
+      return false;
+    }
     const quantity = Math.max(1, Math.floor(Number(requestedQuantity) || 1));
     const stock = Number(product.stock) || 0;
     if (stock <= 0) {
@@ -215,6 +246,7 @@ function App() {
           <Routes>
             <Route path="/" element={<Home addToCart={addToCart} user={customerUser} />} />
             <Route path="/products" element={<Products addToCart={addToCart} />} />
+            <Route path="/products/:productSlug" element={<Products addToCart={addToCart} />} />
             <Route path="/vouchers" element={<Vouchers user={customerUser} />} />
             <Route path="/flash-sale" element={<FlashSale addToCart={addToCart} />} />
             <Route
@@ -247,7 +279,7 @@ function App() {
             />
             <Route path="/about" element={<About />} />
             <Route path="/news" element={<News />} />
-            <Route path="/news/:id" element={<NewsDetail />} />
+            <Route path="/news/:newsSlug" element={<NewsDetail />} />
             <Route path="/contact" element={<Contact />} />
           </Routes>
         </main>

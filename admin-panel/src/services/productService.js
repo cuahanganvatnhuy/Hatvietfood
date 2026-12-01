@@ -48,6 +48,25 @@ export const updateProduct = async (productId, productData) => {
   }
 };
 
+export const setProductsPurchasable = async (productIds, isPurchasable) => {
+  const uniqueIds = [...new Set(productIds)].filter(Boolean);
+  if (uniqueIds.length === 0) return;
+
+  const updatedAt = new Date().toISOString();
+  const updates = Object.fromEntries(
+    uniqueIds.flatMap((productId) => [
+      [`products/${productId}/isPurchasable`, isPurchasable],
+      [`products/${productId}/updatedAt`, updatedAt]
+    ])
+  );
+  try {
+    await update(ref(db), updates);
+  } catch (error) {
+    console.error('Error updating products purchase status:', error);
+    throw error;
+  }
+};
+
 export const deleteProduct = async (productId) => {
   try {
     await remove(ref(db, `products/${productId}`));
