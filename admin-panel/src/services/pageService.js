@@ -287,7 +287,7 @@ export const sendShopChatMessage = async (customerUid, text, product = null) => 
   const message = {
     text: messageText,
     sender: 'shop',
-    senderName: 'NP Food',
+    senderName: 'Hạt Việt Food',
     createdAt: new Date().toISOString()
   };
   if (product) {

@@ -3,7 +3,7 @@
   min-height: 100vh;
   place-items: center;
   padding: 24px;
-  background: radial-gradient(circle at top left, #e8f7ef, transparent 38%), #f5fbf7;
+  background: radial-gradient(circle at top left, #f6f2e9, transparent 38%), #faf9f6;
 }
 
 .admin-login-card {
@@ -22,12 +22,9 @@
 }
 
 .admin-login-logo {
-  display: grid;
-  width: 52px;
-  height: 52px;
-  border: 1px solid #e6ebdd;
-  border-radius: 14px;
-  background: #fff;
+  display: block;
+  width: clamp(110px, 34vw, 156px);
+  height: 72px;
   object-fit: contain;
 }
 
@@ -37,13 +34,13 @@
 }
 
 .admin-login-brand strong {
-  color: #2f5019;
+  color: #504419;
   font-size: 0.94rem;
   letter-spacing: 0.08em;
 }
 
 .admin-login-brand small {
-  color: #07834b;
+  color: #f7d56f;
   font-size: 0.64rem;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -51,7 +48,7 @@
 
 .admin-login-card h1 {
   margin-top: 30px;
-  color: #263d1a;
+  color: #3d351a;
   font-size: 1.65rem;
   font-weight: 600;
 }
@@ -114,12 +111,12 @@
 }
 
 .admin-login-password-toggle:hover {
-  background: #f3f7ef;
-  color: #07834b;
+  background: #f6f5f0;
+  color: #f7d56f;
 }
 
 .admin-login-password-toggle:focus-visible {
-  outline: 2px solid #78a14b;
+  outline: 2px solid #a18e4b;
   outline-offset: 1px;
 }
 
@@ -134,8 +131,8 @@
 }
 
 .admin-login-card input:focus {
-  border-color: #78a14b;
-  outline: 3px solid rgba(11, 159, 91, 0.12);
+  border-color: #a18e4b;
+  outline: 3px solid rgba(247, 213, 111, 0.12);
 }
 
 .admin-login-submit,
@@ -143,8 +140,8 @@
   min-height: 45px;
   border: 0;
   border-radius: 9px;
-  background: #0b9f5b;
-  color: #fff;
+  background: #f7d56f;
+  color: #3a2a19;
   cursor: pointer;
   font: inherit;
   font-size: 0.86rem;
@@ -152,7 +149,7 @@
 }
 
 .admin-login-submit:hover:not(:disabled) {
-  background: #07834b;
+  background: #e8c35f;
 }
 
 .admin-login-google {
@@ -188,10 +185,10 @@
 .admin-login-error {
   margin-top: 17px;
   padding: 10px 12px;
-  border: 1px solid #f0dcd7;
+  border: 1px solid #f0efd7;
   border-radius: 9px;
-  background: #fff5f2;
-  color: #a14837;
+  background: #fffff2;
+  color: #a19837;
   font-size: 0.8rem;
 }
 
@@ -203,13 +200,13 @@
   justify-items: center;
   gap: 12px;
   padding: 24px;
-  background: #f5fbf7;
+  background: #fff9e8;
   color: #53614a;
   text-align: center;
 }
 
 .admin-auth-denied h1 {
-  color: #a14837;
+  color: #a19837;
   font-size: 1.5rem;
 }
 
@@ -218,8 +215,8 @@
   padding: 0 15px;
   border: 0;
   border-radius: 8px;
-  background: #0b9f5b;
-  color: #fff;
+  background: #f7d56f;
+  color: #3a2a19;
   cursor: pointer;
   font: inherit;
   font-weight: 500;

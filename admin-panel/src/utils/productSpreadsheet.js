@@ -133,7 +133,7 @@ const addProductColumns = (worksheet) => {
 
 export const exportProductsToExcel = async (products, categories) => {
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = 'NP Food Admin';
+  workbook.creator = 'Hạt Việt Food Admin';
   workbook.created = new Date();
   const worksheet = workbook.addWorksheet(PRODUCT_SHEET_NAME);
   addProductColumns(worksheet);

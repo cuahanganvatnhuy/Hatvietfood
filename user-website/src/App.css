@@ -1,8 +1,8 @@
 /* Global Styles */
 :root {
-  --primary-color: #0b9f5b;
-  --primary-dark: #07834b;
-  --primary-light: #72d99c;
+  --primary-color: #f7d56f;
+  --primary-dark: #ffbf00;
+  --primary-light: #fff0bd;
   --text-dark: #1a202c;
   --text-light: #718067;
   --bg-light: #fffdf6;
@@ -37,7 +37,7 @@ body {
 }
 
 a {
-  color: var(--primary-color);
+  color: var(--primary-dark);
   text-decoration: none;
   transition: color 0.3s ease;
 }

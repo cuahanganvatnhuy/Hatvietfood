@@ -1,6 +1,6 @@
 .payment-settings-container {
   min-height: 100%;
-  background: #f5fbf7;
+  background: #fff9e8;
 }
 
 .payment-settings-page {
@@ -26,14 +26,14 @@
 .payment-settings-eyebrow {
   display: inline-block;
   margin-bottom: 7px;
-  color: #07834b;
+  color: #f7d56f;
   font-size: 0.7rem;
   font-weight: 600;
   letter-spacing: 0.1em;
 }
 
 .payment-settings-heading h2 {
-  color: #07834b;
+  color: #f7d56f;
   font-size: clamp(1.45rem, 2vw, 1.9rem);
   font-weight: 550;
   line-height: 1.2;
@@ -51,8 +51,8 @@
   height: 46px;
   place-items: center;
   border-radius: 14px;
-  background: #e8f7ef;
-  color: #0b9f5b;
+  background: #f6f2e9;
+  color: #f7d56f;
   font-size: 1.35rem;
 }
 
@@ -61,7 +61,7 @@
   border: 1px solid #e8eddc;
   border-radius: 14px;
   background: #fff;
-  box-shadow: 0 4px 14px rgba(7, 131, 75, 0.045);
+  box-shadow: 0 4px 14px rgba(135, 116, 37, 0.045);
 }
 
 .payment-settings-card-heading {
@@ -92,8 +92,8 @@
 }
 
 .payment-settings-state.enabled {
-  background: #e4f6eb;
-  color: #07834b;
+  background: #f4f0e6;
+  color: #f7d56f;
 }
 
 .payment-settings-body {
@@ -114,7 +114,7 @@
   width: 17px;
   height: 17px;
   margin-top: 1px;
-  accent-color: #0b9f5b;
+  accent-color: #f7d56f;
 }
 
 .payment-settings-toggle span,
@@ -153,8 +153,8 @@
   padding: 0 13px;
   border: 1px solid #cfe5d6;
   border-radius: 8px;
-  background: #f5fbf7;
-  color: #07834b;
+  background: #fff9e8;
+  color: #f7d56f;
   cursor: pointer;
   font-size: 0.76rem;
   font-weight: 600;
@@ -188,10 +188,10 @@
 
 .payment-settings-preview button {
   padding: 6px 10px;
-  border: 1px solid #f0d9d4;
+  border: 1px solid #f0eed4;
   border-radius: 7px;
-  background: #fff8f6;
-  color: #a14837;
+  background: #fffff6;
+  color: #a19837;
   cursor: pointer;
   font: inherit;
   font-size: 0.72rem;
@@ -231,11 +231,11 @@
 }
 
 .payment-settings-error {
-  color: #a14837;
+  color: #a19837;
 }
 
 .payment-settings-success {
-  color: #07834b;
+  color: #f7d56f;
 }
 
 .payment-settings-footer button {
@@ -244,8 +244,8 @@
   padding: 0 15px;
   border: 0;
   border-radius: 8px;
-  background: #0b9f5b;
-  color: #fff;
+  background: #f7d56f;
+  color: #3a2a19;
   cursor: pointer;
   font: inherit;
   font-size: 0.8rem;

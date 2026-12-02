@@ -63,5 +63,5 @@ export const onAuthStateChange = (callback) => {
 };
 
 export const isAdmin = async (user) => {
-  return user?.email?.toLowerCase() === 'admin@gmail.com';
+  return ['admin@gmail.com', 'adminhatviet@gmail.com'].includes(user?.email?.toLowerCase());
 };
