@@ -1,0 +1,4 @@
+[build]
+  base = "user-website"
+  command = "npm run build"
+  publish = "build"

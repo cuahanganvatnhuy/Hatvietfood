@@ -3,7 +3,7 @@ const path = require('node:path');
 
 const siteUrl = 'https://haviya.vn';
 const databaseUrl = process.env.FIREBASE_DATABASE_URL ||
-  'https://course-management-e4a28-default-rtdb.firebaseio.com';
+  'https://hatvietfood-94fde-default-rtdb.asia-southeast1.firebasedatabase.app';
 const buildDirectory = path.resolve(__dirname, '../build');
 const maxImageBytes = 10 * 1024 * 1024;
 const staticPaths = [

@@ -11,6 +11,14 @@ npm start
 
 Mở [http://localhost:3000](http://localhost:3000).
 
+## Deploy Netlify
+
+`netlify.toml` ở thư mục gốc cấu hình Netlify dùng `user-website` làm base directory,
+chạy `npm run build` và publish thư mục `build`. Nếu cấu hình thủ công trên Netlify,
+hãy dùng các giá trị tương tự. SEO build đọc dữ liệu từ Firebase Realtime Database
+của project Hạt Việt Food; có thể ghi đè URL bằng biến môi trường
+`FIREBASE_DATABASE_URL`.
+
 ## SEO sản phẩm
 
 `npm run build` tải sản phẩm đang hoạt động và bài viết đã xuất bản từ Firebase, tạo trang HTML có metadata cùng Product/NewsArticle JSON-LD, xuất ảnh Data URL thành ảnh tĩnh có thể crawl và cập nhật `build/sitemap.xml`. Vì vậy môi trường build cần truy cập được Firebase Realtime Database. Sau khi thêm, sửa hoặc ẩn sản phẩm/bài viết, cần build và deploy lại để sitemap và các trang SEO tĩnh được cập nhật.
