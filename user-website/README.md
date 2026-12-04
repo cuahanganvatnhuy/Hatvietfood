@@ -13,11 +13,10 @@ Mở [http://localhost:3000](http://localhost:3000).
 
 ## Deploy Netlify
 
-`netlify.toml` ở thư mục gốc cấu hình Netlify dùng `user-website` làm base directory,
-chạy `npm run build` và publish thư mục `build`. Nếu cấu hình thủ công trên Netlify,
-hãy dùng các giá trị tương tự. SEO build đọc dữ liệu từ Firebase Realtime Database
-của project Hạt Việt Food; có thể ghi đè URL bằng biến môi trường
-`FIREBASE_DATABASE_URL`.
+`netlify.toml` trong thư mục này cấu hình lệnh `npm run build` và publish thư mục
+`build`. Trên Netlify, đặt Base directory là `user-website`. SEO build đọc dữ liệu từ
+Firebase Realtime Database của project Hạt Việt Food; có thể ghi đè URL bằng biến
+môi trường `FIREBASE_DATABASE_URL`.
 
 ## SEO sản phẩm
 
