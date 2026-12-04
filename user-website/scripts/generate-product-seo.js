@@ -188,6 +188,7 @@ const buildNewsHtml = (template, news, id, images) => {
     publisher: {
       '@type': 'Organization',
       name: 'Hạt Việt Food',
+      legalName: 'Công ty TNHH Hạt Việt Food',
       logo: { '@type': 'ImageObject', url: `${siteUrl}/hatviet-logo.png` }
     },
     articleBody: toPlainText(news.content),

@@ -2,20 +2,36 @@ import { get, ref, set } from 'firebase/database';
 import { db } from './firebase.js';
 
 const SEO_SETTINGS_PATH = 'seoSettings';
+const LEGAL_COMPANY_NAME = 'Công ty TNHH Hạt Việt Food';
+
+const includeLegalCompanyName = (value, maxLength, separator) => {
+  const text = String(value || '').trim();
+  if (!text || text.toLocaleLowerCase().includes(LEGAL_COMPANY_NAME.toLocaleLowerCase())) return text;
+
+  const suffix = `${separator}${LEGAL_COMPANY_NAME}`;
+  const prefix = text.slice(0, Math.max(0, maxLength - suffix.length)).trimEnd();
+  return `${prefix}${suffix}`;
+};
 
 export const defaultSeoSettings = {
   siteName: 'Hạt Việt Food',
-  homeTitle: 'Hạt Việt Food | Cửa hàng trực tuyến',
-  homeDescription: 'Khám phá sản phẩm và đặt hàng trực tuyến tại Hạt Việt Food.',
+  homeTitle: 'Hạt Việt Food | Công ty TNHH Hạt Việt Food',
+  homeDescription: 'Khám phá sản phẩm và đặt hàng trực tuyến từ Hạt Việt Food (Công ty TNHH Hạt Việt Food).',
   shareImageUrl: 'https://haviya.vn/hatviet-logo.png'
 };
 
 const normalizeSettings = (settings = {}) => ({
   siteName: typeof settings.siteName === 'string' ? settings.siteName : defaultSeoSettings.siteName,
-  homeTitle: typeof settings.homeTitle === 'string' ? settings.homeTitle : defaultSeoSettings.homeTitle,
-  homeDescription: typeof settings.homeDescription === 'string'
-    ? settings.homeDescription
-    : defaultSeoSettings.homeDescription,
+  homeTitle: includeLegalCompanyName(
+    typeof settings.homeTitle === 'string' ? settings.homeTitle : defaultSeoSettings.homeTitle,
+    70,
+    ' | '
+  ),
+  homeDescription: includeLegalCompanyName(
+    typeof settings.homeDescription === 'string' ? settings.homeDescription : defaultSeoSettings.homeDescription,
+    160,
+    ' '
+  ),
   shareImageUrl: typeof settings.shareImageUrl === 'string'
     ? settings.shareImageUrl
     : defaultSeoSettings.shareImageUrl

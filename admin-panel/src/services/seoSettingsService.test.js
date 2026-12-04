@@ -21,3 +21,16 @@ test('uses the Haviya domain in the default share image URL', async () => {
   }));
   expect(ref).toHaveBeenCalledWith({}, 'seoSettings');
 });
+
+test('adds the registered company name to previously saved SEO settings', async () => {
+  get.mockResolvedValue({
+    exists: () => true,
+    val: () => ({ homeTitle: 'Hạt Việt Food | Cửa hàng trực tuyến' })
+  });
+
+  const settings = await loadSeoSettings();
+
+  expect(settings.homeTitle).toBe('Hạt Việt Food | Cửa hàng trực tuyến | Công ty TNHH Hạt Việt Food');
+  expect(settings.homeTitle.length).toBeLessThanOrEqual(70);
+  expect(settings.homeDescription).toContain('Công ty TNHH Hạt Việt Food');
+});

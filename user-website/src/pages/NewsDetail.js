@@ -92,6 +92,7 @@ const NewsDetail = () => {
       publisher: {
         '@type': 'Organization',
         name: 'Hạt Việt Food',
+        legalName: 'Công ty TNHH Hạt Việt Food',
         logo: { '@type': 'ImageObject', url: 'https://haviya.vn/hatviet-logo.png' }
       },
       articleBody: getNewsContentText(news.content),

@@ -48,7 +48,7 @@ const Footer = () => {
           </div>
         </div>
         <div className="store-footer-bottom">
-          <span>© {new Date().getFullYear()} Hạt Việt Food. All rights reserved.</span>
+          <span>© {new Date().getFullYear()} Công ty TNHH Hạt Việt Food (Hạt Việt Food). All rights reserved.</span>
           <span>Chăm chút từng lựa chọn của bạn.</span>
         </div>
       </div>
