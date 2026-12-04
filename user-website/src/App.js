@@ -35,7 +35,7 @@ function updateCanonicalUrl(pathname) {
     element.setAttribute('rel', 'canonical');
     document.head.appendChild(element);
   }
-  element.setAttribute('href', `https://thucphamnp.com${pathname === '/' ? '/' : pathname}`);
+  element.setAttribute('href', `https://haviya.vn${pathname === '/' ? '/' : pathname}`);
 }
 
 function SeoMetadata() {

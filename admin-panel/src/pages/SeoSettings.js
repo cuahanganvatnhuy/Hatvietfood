@@ -127,7 +127,7 @@ const SeoSettings = () => {
               type="url"
               value={formData.shareImageUrl}
               onChange={(event) => updateField('shareImageUrl', event.target.value)}
-              placeholder="https://thucphamnp.com/hatviet-logo.png"
+              placeholder="https://haviya.vn/hatviet-logo.png"
               disabled={loading || saving}
             />
             <small>Dùng URL ảnh công khai, tốt nhất là ảnh ngang có thương hiệu.</small>
@@ -135,7 +135,7 @@ const SeoSettings = () => {
 
           <section className="seo-settings-preview" aria-label="Xem trước kết quả tìm kiếm">
             <span className="seo-settings-preview-label">XEM TRƯỚC KẾT QUẢ TÌM KIẾM</span>
-            <p>https://thucphamnp.com</p>
+            <p>https://haviya.vn</p>
             <h4>{formData.homeTitle || 'Tiêu đề trang chủ'}</h4>
             <div>{formData.homeDescription || 'Mô tả trang chủ sẽ hiển thị tại đây.'}</div>
           </section>
@@ -161,13 +161,13 @@ const SeoSettings = () => {
           <div className="seo-settings-google-body">
             <p>
               Thẻ xác minh HTML của website được giữ trong mã nguồn. Sau khi deploy website,
-              hãy xác minh thuộc tính <strong>https://thucphamnp.com/</strong> rồi gửi sitemap.
+              hãy xác minh thuộc tính <strong>https://haviya.vn/</strong> rồi gửi sitemap.
             </p>
             <div className="seo-settings-google-actions">
               <a href="https://search.google.com/search-console" target="_blank" rel="noreferrer">
                 Mở Google Search Console
               </a>
-              <a href="https://thucphamnp.com/sitemap.xml" target="_blank" rel="noreferrer">
+              <a href="https://haviya.vn/sitemap.xml" target="_blank" rel="noreferrer">
                 Mở sitemap.xml
               </a>
             </div>

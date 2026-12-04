@@ -1,7 +1,7 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
 
-const siteUrl = 'https://thucphamnp.com';
+const siteUrl = 'https://haviya.vn';
 const databaseUrl = process.env.FIREBASE_DATABASE_URL ||
   'https://course-management-e4a28-default-rtdb.firebaseio.com';
 const buildDirectory = path.resolve(__dirname, '../build');

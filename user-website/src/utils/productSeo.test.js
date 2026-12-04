@@ -18,6 +18,6 @@ describe('product SEO URLs', () => {
     expect(getProductSeoImageUrls({
       id: 'productABC123',
       imageUrls: ['data:image/jpeg;base64,Zm9v']
-    })).toEqual(['https://thucphamnp.com/product-images/productABC123-1.jpg']);
+    })).toEqual(['https://haviya.vn/product-images/productABC123-1.jpg']);
   });
 });

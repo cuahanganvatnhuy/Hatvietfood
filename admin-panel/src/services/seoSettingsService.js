@@ -7,7 +7,7 @@ export const defaultSeoSettings = {
   siteName: 'Hạt Việt Food',
   homeTitle: 'Hạt Việt Food | Cửa hàng trực tuyến',
   homeDescription: 'Khám phá sản phẩm và đặt hàng trực tuyến tại Hạt Việt Food.',
-  shareImageUrl: 'https://thucphamnp.com/hatviet-logo.png'
+  shareImageUrl: 'https://haviya.vn/hatviet-logo.png'
 };
 
 const normalizeSettings = (settings = {}) => ({

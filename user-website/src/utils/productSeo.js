@@ -1,4 +1,4 @@
-const siteUrl = 'https://thucphamnp.com';
+const siteUrl = 'https://haviya.vn';
 
 export const createProductSlug = (value) => String(value || '')
   .normalize('NFD')

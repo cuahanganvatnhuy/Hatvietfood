@@ -2,4 +2,4 @@
 User-agent: *
 Disallow:
 
-Sitemap: https://thucphamnp.com/sitemap.xml
+Sitemap: https://haviya.vn/sitemap.xml

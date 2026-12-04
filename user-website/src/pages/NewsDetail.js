@@ -57,7 +57,7 @@ const NewsDetail = () => {
     setNewsMeta('property', 'og:title', title);
     setNewsMeta('property', 'og:description', description);
     setNewsMeta('property', 'og:type', 'article');
-    setNewsMeta('property', 'og:url', `https://thucphamnp.com/news/${getNewsPathSegment(news)}`);
+    setNewsMeta('property', 'og:url', `https://haviya.vn/news/${getNewsPathSegment(news)}`);
     setNewsMeta('name', 'twitter:card', 'summary_large_image');
     setNewsMeta('name', 'twitter:title', title);
     setNewsMeta('name', 'twitter:description', description);
@@ -92,7 +92,7 @@ const NewsDetail = () => {
       publisher: {
         '@type': 'Organization',
         name: 'Hạt Việt Food',
-        logo: { '@type': 'ImageObject', url: 'https://thucphamnp.com/hatviet-logo.png' }
+        logo: { '@type': 'ImageObject', url: 'https://haviya.vn/hatviet-logo.png' }
       },
       articleBody: getNewsContentText(news.content),
       inLanguage: 'vi-VN',

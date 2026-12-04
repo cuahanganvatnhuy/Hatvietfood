@@ -15,8 +15,8 @@ describe('news SEO URLs', () => {
       imageUrl: 'data:image/jpeg;base64,Zm9v',
       content: '<figure><img src="data:image/png;base64,YmFy" alt="Món ăn"></figure>'
     })).toEqual([
-      'https://thucphamnp.com/news-images/articleXYZ789-1.jpg',
-      'https://thucphamnp.com/news-images/articleXYZ789-2.png'
+      'https://haviya.vn/news-images/articleXYZ789-1.jpg',
+      'https://haviya.vn/news-images/articleXYZ789-2.png'
     ]);
   });
 });

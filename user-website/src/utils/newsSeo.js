@@ -27,6 +27,6 @@ export const getNewsSeoImageUrls = (news) => {
     const extension = dataUrl[1].toLowerCase() === 'image/jpeg'
       ? 'jpg'
       : dataUrl[1].split('/')[1];
-    return [`https://thucphamnp.com/news-images/${safeId}-${index + 1}.${extension}`];
+    return [`https://haviya.vn/news-images/${safeId}-${index + 1}.${extension}`];
   });
 };
